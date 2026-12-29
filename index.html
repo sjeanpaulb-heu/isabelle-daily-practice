@@ -99,6 +99,9 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertic
 [hidden]{display:none!important}
 @media (min-width:640px){.pair{grid-template-columns:1fr 1fr;align-items:center}.pair .fbwrap{grid-column:1 / -1}}
 @media print{.nav,.noprint,button,.skip,#toast,.rate,.voice{display:none!important}body{background:#fff;color:#000;font-size:12pt}.top{border:0}.card,.sec{break-inside:avoid;border:1px solid #888}a[href^="http"]::after{content:" (" attr(href) ")";font-size:.8em;word-break:break-all}}
+.blocks,.use{margin:.4em 0 0;font-size:.9rem;line-height:1.5}
+.blocks a{color:inherit}
+.blocks a.on{font-weight:700;text-decoration:none}
 </style>
 </head>
 <body id="artifacts-component-root-html">
@@ -709,8 +712,11 @@ var FB = {
       '<p><a class="btn" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">Open the recording in a new tab</a></p>' +
       '<p class="small">' + esc(r.lineHelp) + "</p></div>";
   }
+  var SECNAMES = ["Essential phrases", "Listening", "Shadowing", "Dictation", "Word pairs", "My mistakes", "Speaking"];
   function sec(day, n, key, title, action, body, fr, first) {
     return '<section class="sec" id="sec' + n + '" aria-labelledby="h' + n + '"><div class="sechead"><span class="num" aria-hidden="true">' + n + "</span><div><h3 id=\"h" + n + '">Section ' + n + " · " + esc(title) + '</h3><p class="meta">' + esc(action) + " · " + plural(TIMES[key], "minute") + (first ? " · first today" : "") + "</p></div></div>" +
+      '<p class="blocks"><strong>Blocks on this page:</strong> ' + ["s1","s2","s3","s4","s5","s6","s7"].map(function (k, x) { return '<a href="#sec' + (x + 1) + '"' + (x + 1 === n ? ' class="on" aria-current="step"' : "") + '>' + (x + 1) + " " + esc(SECNAMES[x]) + "</a>"; }).join('<span aria-hidden="true"> · </span>') + "</p>" +
+      '<p class="use"><strong>What to do, and with what:</strong> ' + esc(action) + ". Today's work: " + esc(day.title) + ". Say the sentence aloud before you answer.</p>" +
       frHelp(fr) + body + rate(day.id, key) + "</section>";
   }
 
@@ -1061,7 +1067,7 @@ var FB = {
       var sv = document.getElementById("mp-" + id).value; ok = sv !== "" && +sv === m.idx;
       setFb("fb-mp-" + id, ok, ok ? "Fixed. Well done." : "Not yet. Choose again."); if (ok) fixMistake(id, dayId); return;
     }
-    if (act === "tcheck") { i = +b.getAttribute("data-i"); m = D.profile.mistakes[i]; ok = same(document.getElementById("tm-" + i).value, m.right, m.alt); setFb("fb-tm-" + i, ok, ok ? "Correct." : "Not yet." + (m.fr ? " Aide : " + m.fr : "")); return; }
+    if (act === "tcheck") { i = +b.getAttribute("data-i"); m = D.profile.mistakes[i]; ok = same(document.getElementById("tm-" + i).value, m.right, m.alt); setFb("fb-tm-" + i, ok, ok ? "Correct." + (m.fr ? " Why: " + m.fr : "") : "Not yet." + (m.fr ? " Why: " + m.fr : "")); return; }
     if (act === "finish") { finish(+b.getAttribute("data-day")); return; }
     if (act === "back") { OPEN = null; route(true); return; }
     if (act === "open") { OPEN = +b.getAttribute("data-day"); if (OPEN === S.plan.day) { OPEN = null; S.goOn = todayIso(); save(); } go("today"); return; }
